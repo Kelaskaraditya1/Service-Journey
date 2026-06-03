@@ -14,17 +14,7 @@ import com.starkIndustries.serviceJourney.workflow.executor.WorkflowStepExecutor
 
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * WorkflowEngineService — YAML-driven dynamic workflow execution engine.
- *
- * Reads workflow.yml to determine which steps to execute for a given
- * (workflow, state, eventType) combination, then invokes each step
- * on WorkflowStepExecutor via reflection.
- *
- * This engine is completely decoupled from Temporal.
- * It receives a pre-built WorkflowContext from the caller and
- * executes the steps defined in YAML sequentially.
- */
+
 @Service
 @Slf4j
 public class WorkflowEngineService {
@@ -35,14 +25,7 @@ public class WorkflowEngineService {
     @Autowired
     public WorkflowStepExecutor workflowStepExecutor;
 
-    /**
-     * Executes a workflow event dynamically based on YAML configuration.
-     *
-     * @param workflow        The workflow name (e.g., "sessionFlow")
-     * @param state           The current state (e.g., "ACTIVE")
-     * @param eventType       The event type (e.g., "transitionEvent", "endSession", "timeout")
-     * @param workflowContext Pre-built context containing all runtime data
-     */
+
     public void execute(String workflow,
                         String state,
                         String eventType,
@@ -51,9 +34,7 @@ public class WorkflowEngineService {
         log.info("[Engine] Executing workflow='{}', state='{}', eventType='{}'",
                 workflow, state, eventType);
 
-        // =====================================================
-        // STEP 1: Resolve workflow definition from YAML
-        // =====================================================
+
 
         WorkflowDefinition workflowDefinition =
                 yamlLoaderService
@@ -66,9 +47,7 @@ public class WorkflowEngineService {
             throw new RuntimeException("Workflow not found: " + workflow);
         }
 
-        // =====================================================
-        // STEP 2: Resolve state definition
-        // =====================================================
+
 
         StateDefinition stateDefinition =
                 workflowDefinition
@@ -80,9 +59,7 @@ public class WorkflowEngineService {
             throw new RuntimeException("State not found: " + state + " in workflow: " + workflow);
         }
 
-        // =====================================================
-        // STEP 3: Resolve event type → step list via reflection
-        // =====================================================
+
 
         List<String> steps;
 
@@ -117,9 +94,7 @@ public class WorkflowEngineService {
         log.info("[Engine] Resolved {} step(s) from YAML: {}", steps.size(), steps);
         log.info("[Engine] Context data: {}", workflowContext.getAll());
 
-        // =====================================================
-        // STEP 4: Execute each step via reflection on WorkflowStepExecutor
-        // =====================================================
+
 
         for (String methodName : steps) {
 

@@ -17,22 +17,7 @@ import com.starkIndustries.serviceJourney.workflow.context.WorkflowContext;
 
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * WorkflowStepExecutor — Contains all business logic for workflow steps.
- *
- * Each public method corresponds to a step name in workflow.yml.
- * Methods are invoked via reflection by WorkflowEngineService.
- *
- * All methods receive a WorkflowContext and read/write runtime data from it.
- * This class is the ONLY place that touches the database for workflow execution.
- *
- * Available steps:
- *   - completePreviousEvent  (onTransitionEvent)
- *   - createNewEvent         (onTransitionEvent)
- *   - updateSessionTracking  (onTransitionEvent)
- *   - completeSession        (onEndSession)
- *   - abortSession           (onTimeout)
- */
+
 @Service
 @Slf4j
 public class WorkflowStepExecutor {
@@ -43,10 +28,6 @@ public class WorkflowStepExecutor {
     @Autowired
     private SessionRepository sessionRepository;
 
-    // =========================================================
-    // COMPLETE PREVIOUS EVENT
-    // Called during: onTransitionEvent
-    // =========================================================
 
     public void completePreviousEvent(WorkflowContext context) {
 
@@ -89,10 +70,7 @@ public class WorkflowStepExecutor {
                 currentEventId, event.getPage(), event.getTimeSpent());
     }
 
-    // =========================================================
-    // CREATE NEW EVENT
-    // Called during: onTransitionEvent
-    // =========================================================
+
 
     public void createNewEvent(WorkflowContext context) {
 
@@ -132,10 +110,7 @@ public class WorkflowStepExecutor {
                 newEventId, nextScreen, sessionId);
     }
 
-    // =========================================================
-    // UPDATE SESSION TRACKING
-    // Called during: onTransitionEvent
-    // =========================================================
+
 
     public void updateSessionTracking(WorkflowContext context) {
 
@@ -164,10 +139,7 @@ public class WorkflowStepExecutor {
         log.info("[Executor] updateSessionTracking — session [{}] updated successfully", sessionId);
     }
 
-    // =========================================================
-    // COMPLETE SESSION (Logout)
-    // Called during: onEndSession
-    // =========================================================
+
 
     public void completeSession(WorkflowContext context) {
 
@@ -217,10 +189,7 @@ public class WorkflowStepExecutor {
                 sessionId, session.getDuration());
     }
 
-    // =========================================================
-    // ABORT SESSION (Inactivity Timeout)
-    // Called during: onTimeout
-    // =========================================================
+
 
     public void abortSession(WorkflowContext context) {
 

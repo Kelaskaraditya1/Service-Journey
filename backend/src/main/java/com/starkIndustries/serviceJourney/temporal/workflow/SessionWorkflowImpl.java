@@ -9,19 +9,7 @@ import io.temporal.common.RetryOptions;
 import io.temporal.workflow.Workflow;
 import com.starkIndustries.serviceJourney.temporal.activity.SessionActivities;
 
-/**
- * SessionWorkflowImpl — Temporal workflow for session lifecycle management.
- *
- * After YAML migration, this workflow is responsible ONLY for:
- *   - Durable state management (sessionId, currentEventId, sequenceNumber, etc.)
- *   - Signal handling (transitionEvent, endSession)
- *   - Timer management (inactivity timeout via Workflow.await)
- *   - Workflow lifecycle (start → loop → complete)
- *
- * All business execution is delegated to activities.executeWorkflow()
- * which flows through:
- *   WorkflowEngineService → workflow.yml → WorkflowStepExecutor → Repositories
- */
+
 public class SessionWorkflowImpl implements SessionWorkflow {
 
   private static final Duration INACTIVITY_TIMEOUT = Duration.ofMinutes(5);
@@ -38,9 +26,6 @@ public class SessionWorkflowImpl implements SessionWorkflow {
           .build());
 
 
-  // =========================================================
-  // DURABLE WORKFLOW STATE — Temporal manages these fields
-  // =========================================================
 
   private String sessionId;
   private String userId;
@@ -59,9 +44,7 @@ public class SessionWorkflowImpl implements SessionWorkflow {
   private String endReason = null;
 
 
-  // =========================================================
-  // WORKFLOW MAIN METHOD
-  // =========================================================
+
 
   @Override
   public void startSession(String sessionId, String userId) {
@@ -79,9 +62,7 @@ public class SessionWorkflowImpl implements SessionWorkflow {
     Workflow.getLogger(SessionWorkflowImpl.class)
         .info("Session [{}] persisted, entering main event loop", sessionId);
 
-    // -------------------------------------------------------
-    // MAIN EVENT LOOP — Wait for signals or timeout
-    // -------------------------------------------------------
+
 
     while (!this.sessionCompleted && !this.sessionAborted) {
 
@@ -115,9 +96,7 @@ public class SessionWorkflowImpl implements SessionWorkflow {
   }
 
 
-  // =========================================================
-  // SIGNAL METHODS — Set state, consumed by main loop
-  // =========================================================
+
 
   @Override
   public void transitionEvent(String previousEventId, String previousScreen, String nextScreen) {
@@ -154,9 +133,6 @@ public class SessionWorkflowImpl implements SessionWorkflow {
   }
 
 
-  // =========================================================
-  // HANDLER: Event Transition → YAML onTransitionEvent
-  // =========================================================
 
   private void handleEventTransition() {
 
@@ -188,16 +164,11 @@ public class SessionWorkflowImpl implements SessionWorkflow {
     // YAML-driven execution: onTransitionEvent
     activities.executeWorkflow("sessionFlow", "ACTIVE", "transitionEvent", workflowData);
 
-    // Update workflow state after successful execution
-    // The new eventId is generated inside WorkflowStepExecutor.createNewEvent()
-    // We need to track it for future transitions — use a convention-based approach
+
     this.currentScreen = pendingNextScreen;
     this.lastActivityTimeMs = Workflow.currentTimeMillis();
 
-    // The currentEventId will be the one created by the executor.
-    // Since we can't read it back from the YAML engine in this architecture,
-    // we let the next transition auto-detect via the DB's session.activeEventId.
-    // For workflow-internal tracking, we mark it as "managed by engine".
+
     this.currentEventId = "YAML_MANAGED";
 
     Workflow.getLogger(SessionWorkflowImpl.class)
@@ -211,9 +182,7 @@ public class SessionWorkflowImpl implements SessionWorkflow {
   }
 
 
-  // =========================================================
-  // HANDLER: Session End → YAML onEndSession
-  // =========================================================
+
 
   private void handleSessionEnd() {
 
@@ -244,9 +213,7 @@ public class SessionWorkflowImpl implements SessionWorkflow {
   }
 
 
-  // =========================================================
-  // HANDLER: Inactivity Timeout → YAML onTimeout
-  // =========================================================
+
 
   private void handleInactivityTimeout() {
 
