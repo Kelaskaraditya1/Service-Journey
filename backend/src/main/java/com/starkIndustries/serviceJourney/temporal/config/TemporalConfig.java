@@ -38,6 +38,7 @@ public class TemporalConfig {
 
     log.info("Connecting to Temporal server at: {}", temporalServerAddress);
 
+
     this.serviceStubs = WorkflowServiceStubs.newServiceStubs(
         WorkflowServiceStubsOptions.newBuilder()
             .setTarget(temporalServerAddress)
